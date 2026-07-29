@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 14px;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    #header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    #header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #header-left .app-icon {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, #6c63ff, #3b82f6);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fff;
+      font-weight: 700;
+    }
+    #header-left h1 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #e8e8e8;
+      letter-spacing: 0.3px;
+    }
+    #header-left h1 span {
+      color: #6c63ff;
+    }
+    #header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #mic-button {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: #aaa;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+    #mic-button:hover {
+      border-color: rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1);
+    }
+    #mic-button.listening {
+      border-color: #ef4444;
+      background: rgba(239,68,68,0.15);
+      color: #ef4444;
+      animation: mic-pulse 1.5s infinite;
+    }
+    @keyframes mic-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.3); }
+      50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+    }
+    #mic-button.unavailable {
+      border-color: #555;
+      background: rgba(255,255,255,0.03);
+      color: #555;
+      cursor: not-allowed;
+    }
+    #mic-button.ready {
+      border-color: rgba(74,222,128,0.3);
+      color: #4ade80;
+    }
+    #mic-button.ready:hover {
+      border-color: rgba(74,222,128,0.6);
+      background: rgba(74,222,128,0.1);
+    }
+
+    #settings-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #666;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+    #settings-btn:hover {
+      background: rgba(255,255,255,0.08);
+      color: #aaa;
+    }
+
+    .divider {
+      width: 1px;
+      height: 24px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    #content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    #transcript-section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    #transcript-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #transcript-header:hover {
+      background: rgba(255,255,255,0.02);
+    }
+    #transcript-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #999;
+    }
+    #transcript-header-left .live-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      display: none;
+      animation: blink 1s infinite;
+    }
+    #transcript-header-left.recording .live-indicator {
+      display: inline-block;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    #transcript-count {
+      font-size: 11px;
+      color: #555;
+      font-weight: 400;
+    }
+    #transcript-chevron {
+      font-size: 10px;
+      color: #555;
+      transition: transform 0.2s;
+    }
+    #transcript-chevron.open {
+      transform: rotate(180deg);
+    }
+    #transcript-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    #transcript-body.open {
+      max-height: 160px;
+    }
+    #transcript-content {
+      padding: 0 14px 10px;
+      height: 140px;
+      overflow-y: auto;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+    #transcript-content::-webkit-scrollbar { width: 4px; }
+    #transcript-content::-webkit-scrollbar-track { background: transparent; }
+    #transcript-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+    #transcript-content .line {
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    #transcript-content .line:last-child { border-bottom: none; }
+    #transcript-content .line .time {
+      color: #555;
+      font-size: 11px;
+      margin-right: 8px;
+    }
+    #transcript-content .line .text {
+      color: #ccc;
+    }
+    #transcript-content .line:last-child .text {
+      color: #e8e8e8;
+    }
+    #transcript-content .placeholder {
+      color: #555;
+      font-style: italic;
+      padding: 20px 0;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    #answer-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    #answer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px 8px;
+    }
+    #answer-header-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #999;
+    }
+    #answer-mode-badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: rgba(108,99,255,0.15);
+      color: #8b83ff;
+      font-weight: 500;
+    }
+    #answer-mode-badge.auto { background: rgba(108,99,255,0.15); color: #8b83ff; }
+    #answer-mode-badge.code { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    #answer-mode-badge.design { background: rgba(139,92,246,0.15); color: #a78bfa; }
+    #answer-mode-badge.behavioral { background: rgba(16,185,129,0.15); color: #34d399; }
+    #answer-mode-badge.general { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+    #answer-content {
+      flex: 1;
+      padding: 14px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      overflow-y: auto;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 14px;
+    }
+    #answer-content::-webkit-scrollbar { width: 4px; }
+    #answer-content::-webkit-scrollbar-track { background: transparent; }
+    #answer-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+    #answer-content .placeholder {
+      color: #555;
+      font-style: italic;
+    }
+
+    #status-bar {
+      font-size: 12px;
+      color: #666;
+      text-align: center;
+      padding: 8px 16px;
+      min-height: 32px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    #status-bar.thinking {
+      color: #fbbf24;
+    }
+    #status-bar.done {
+      color: #34d399;
+    }
+    #status-bar.error {
+      color: #ef4444;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 16px;
+      background: #6c63ff;
+      animation: cursor-blink 0.8s infinite;
+      vertical-align: middle;
+      margin-left: 1px;
+    }
+    @keyframes cursor-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    #answer-content .line-num {
+      color: #555;
+      font-size: 12px;
+      margin-right: 12px;
+      user-select: none;
+    }
+
+    #footer-hint {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      padding: 6px 16px;
+      font-size: 11px;
+      color: #444;
+      border-top: 1px solid rgba(255,255,255,0.03);
+      flex-shrink: 0;
+    }
+    #footer-hint kbd {
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-family: inherit;
+      font-size: 10px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="header">
+      <div id="header-left">
+        <div class="app-icon">W</div>
+        <h1><span>Whis</span>Local</h1>
+      </div>
+      <div id="header-right">
+        <button id="mic-button" title="Toggle Microphone">🎤</button>
+        <button id="settings-btn" onclick="window.electronAPI.openSettings()" title="Settings">⚙</button>
+      </div>
+    </div>
+
+    <div id="content">
+      <div id="transcript-section">
+        <div id="transcript-header" onclick="toggleTranscript()">
+          <div id="transcript-header-left">
+            <span class="live-indicator"></span>
+            <span>Live Transcript</span>
+            <span id="transcript-count"></span>
+          </div>
+          <span id="transcript-chevron">▼</span>
+        </div>
+        <div id="transcript-body">
+          <div id="transcript-content">
+            <div class="placeholder">Listening for speech...</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="answer-section">
+        <div id="answer-header">
+          <span id="answer-header-label">Answer</span>
+          <span id="answer-mode-badge" class="auto">auto</span>
+        </div>
+        <div id="answer-content">
+          <span class="placeholder" id="answer-text">Speak into your mic — answers appear here</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="status-bar"></div>
+    <div id="footer-hint">
+      <span><kbd>Esc</kbd> Hide window</span>
+      <span><kbd>Ctrl+Shift+S</kbd> Toggle</span>
+    </div>
+  </div>
+
+  <script>
+    let detectedMode = 'general';
+    let transcriptLines = [];
+    let transcriptOpen = false;
+    let recognition = null;
+    let isListening = false;
+    let backendUrl = '';
+    let apiKey = '';
+    let isProcessing = false;
+    let windowVisible = true;
+    let sessionId = null;
+    const SESSION_TIMEOUT = 30 * 60 * 1000;
+    const MAX_HISTORY_PAIRS = 5;
+
+    const answerText = document.getElementById('answer-text');
+    const micBtn = document.getElementById('mic-button');
+    const transcriptContent = document.getElementById('transcript-content');
+    const transcriptBody = document.getElementById('transcript-body');
+    const transcriptChevron = document.getElementById('transcript-chevron');
+    const transcriptHeader = document.getElementById('transcript-header-left');
+    const transcriptCount = document.getElementById('transcript-count');
+    const modeBadge = document.getElementById('answer-mode-badge');
+    const statusBar = document.getElementById('status-bar');
+
+    function detectMode(question) {
+      const q = question.toLowerCase();
+      if (/\b(code|write|function|algorithm|complexity|time\s*complexity|space\s*complexity|leetcode|implement|bug|debug|syntax|compile|error|sort|search|array|string|tree|graph|dp|dynamic|recursion|iterate|loop|binary|stack|queue|hashmap|hash|api\s*endpoint)\b/.test(q)) {
+        return 'code';
+      }
+      if (/\b(design|system design|architecture|scalab|microservice|distributed|load balanc|database design|high.?level design|low.?level design|capacity|throughput|latency|api design|schema|partition|shard|consistency|availability|trade.?off)\b/.test(q)) {
+        return 'design';
+      }
+      if (/\b(behavioral|tell me about yourself|strength|weakness|conflict|team|leadership|fail|mistake|challenge|situation|action|result|star method|experience|project|achievement|collaborat|stakeholder|deadline|pressure|feedback|mentor|goal)\b/.test(q)) {
+        return 'behavioral';
+      }
+      return 'general';
+    }
+
+    function getSystemPrompt(mode) {
+      const prompts = {
+        code: 'You are an expert coding interview assistant. Provide clear, efficient solutions with time/space complexity analysis.',
+        design: 'You are a system design interview expert. Cover requirements, architecture, scaling, and trade-offs in your answer.',
+        behavioral: 'You are a behavioral interview coach. Use the STAR method. Be concise and impactful.',
+        general: 'You are a helpful interview assistant. Provide clear, concise answers to any question.'
+      };
+      return prompts[mode] || prompts.general;
+    }
+
+    function setModeBadge(mode) {
+      modeBadge.textContent = mode;
+      modeBadge.className = mode;
+    }
+
+    function toggleTranscript() {
+      transcriptOpen = !transcriptOpen;
+      transcriptBody.classList.toggle('open', transcriptOpen);
+      transcriptChevron.classList.toggle('open', transcriptOpen);
+    }
+
+    function addTranscriptLine(text, isFinal) {
+      const now = new Date();
+      const time = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      const placeholder = transcriptContent.querySelector('.placeholder');
+      if (placeholder) placeholder.remove();
+
+      if (!isFinal && transcriptLines.length > 0 && transcriptLines[transcriptLines.length - 1].partial) {
+        transcriptLines[transcriptLines.length - 1].text = text;
+        transcriptLines[transcriptLines.length - 1].time = time;
+      } else {
+        transcriptLines.push({ text, time, partial: !isFinal });
+      }
+
+      if (isFinal) {
+        transcriptLines.forEach((l, i) => {
+          if (i < transcriptLines.length - 1) l.partial = false;
+        });
+      }
+
+      renderTranscript();
+    }
+
+    function renderTranscript() {
+      transcriptContent.innerHTML = transcriptLines.map((line, i) => {
+        const style = i === transcriptLines.length - 1 && !line.partial
+          ? 'color:#e8e8e8' : 'color:#999';
+        return `<div class="line">
+          <span class="time"></span>
+          <span class="text" style="${style}">${escapeHtml(line.text)}${line.partial ? '<span class="cursor-blink"></span>' : ''}</span>
+        </div>`;
+      }).join('');
+
+      const lines = transcriptContent.querySelectorAll('.line');
+      lines.forEach((el, i) => {
+        el.querySelector('.time').textContent = transcriptLines[i].time;
+      });
+
+      transcriptCount.textContent = transcriptLines.length > 0 ? `(${transcriptLines.length})` : '';
+      transcriptContent.scrollTop = transcriptContent.scrollHeight;
+    }
+
+    function setMicStatus(status) {
+      micBtn.className = status;
+      const labels = { ready: '🎤', listening: '🎤', unavailable: '🎤', error: '🎤' };
+      micBtn.textContent = labels[status] || '🎤';
+      if (status === 'listening') {
+        transcriptHeader.classList.add('recording');
+      } else {
+        transcriptHeader.classList.remove('recording');
+      }
+    }
+
+    function setStatus(text, type) {
+      statusBar.textContent = text;
+      statusBar.className = type || '';
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+    }
+
+    async function loadOrCreateSession() {
+      const stored = await window.electronAPI.storeGet('sessionId');
+      const ts = await window.electronAPI.storeGet('sessionTimestamp');
+      const now = Date.now();
+      if (stored && ts && (now - ts) < SESSION_TIMEOUT) {
+        sessionId = stored;
+        await window.electronAPI.storeSet('sessionTimestamp', now);
+      } else {
+        sessionId = Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
+        await window.electronAPI.storeSet('sessionId', sessionId);
+        await window.electronAPI.storeSet('sessionTimestamp', now);
+        await window.electronAPI.storeSet(`session:${sessionId}`, []);
+      }
+    }
+
+    async function getChatHistory() {
+      if (!sessionId) await loadOrCreateSession();
+      return await window.electronAPI.storeGet(`session:${sessionId}`) || [];
+    }
+
+    async function addToChatHistory(question, answer) {
+      if (!sessionId) await loadOrCreateSession();
+      const history = await window.electronAPI.storeGet(`session:${sessionId}`) || [];
+      history.push({ role: 'user', content: question });
+      history.push({ role: 'assistant', content: answer });
+      if (history.length > MAX_HISTORY_PAIRS * 2) {
+        history.splice(0, history.length - MAX_HISTORY_PAIRS * 2);
+      }
+      await window.electronAPI.storeSet(`session:${sessionId}`, history);
+      await window.electronAPI.storeSet('sessionTimestamp', Date.now());
+    }
+
+    async function askAI(question, screenshotB64) {
+      if (!backendUrl || !apiKey) {
+        answerText.textContent = 'Configure backend URL and API key in Settings (click ⚙)';
+        return;
+      }
+
+      if (isProcessing) return;
+      isProcessing = true;
+
+      const mode = detectMode(question);
+      detectedMode = mode;
+      setModeBadge(mode);
+
+      const history = await getChatHistory();
+      const messages = [...history, { role: 'user', content: question }];
+      const payload = {
+        messages,
+        system: getSystemPrompt(mode),
+        max_tokens: 2000,
+        temperature: 0.3,
+        stream: true,
+      };
+
+      if (screenshotB64) {
+        payload.images = [screenshotB64];
+      }
+
+      try {
+        setStatus('Thinking...', 'thinking');
+        const response = await fetch(`${backendUrl}/api/ai`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let fullAnswer = '';
+
+        answerText.textContent = '';
+        answerText.className = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n\n');
+          buffer = lines.pop();
+
+          for (const block of lines) {
+            for (const line of block.split('\n')) {
+              if (line.startsWith('data: ')) {
+                const data = line.slice(6);
+                if (data === '[DONE]') continue;
+                try {
+                  const parsed = JSON.parse(data);
+                  if (parsed.token) {
+                    fullAnswer += parsed.token;
+                    const cursor = answerText.querySelector('.cursor-blink');
+                    if (cursor) cursor.remove();
+                    answerText.appendChild(document.createTextNode(parsed.token));
+                    const newCursor = document.createElement('span');
+                    newCursor.className = 'cursor-blink';
+                    answerText.appendChild(newCursor);
+                    document.getElementById('answer-content').scrollTop = 99999;
+                  }
+                } catch (e) {}
+              }
+            }
+          }
+        }
+
+        const cursor = answerText.querySelector('.cursor-blink');
+        if (cursor) cursor.remove();
+        answerText.textContent = fullAnswer;
+
+        await addToChatHistory(question, fullAnswer);
+        setStatus('Done', 'done');
+        setTimeout(() => setStatus('', ''), 3000);
+      } catch (err) {
+        answerText.textContent = `Error: ${err.message}`;
+        answerText.className = '';
+        setStatus('Error: ' + err.message, 'error');
+      } finally {
+        isProcessing = false;
+      }
+    }
+
+    function startSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        setMicStatus('unavailable');
+        setStatus('Speech recognition not available in this browser', 'error');
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        isListening = true;
+        setMicStatus('listening');
+        setStatus('Listening...', 'thinking');
+      };
+
+      recognition.onresult = (event) => {
+        let interimText = '';
+        let finalText = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += transcript;
+          } else {
+            interimText += transcript;
+          }
+        }
+
+        if (interimText) {
+          addTranscriptLine(interimText, false);
+        }
+
+        if (finalText) {
+          addTranscriptLine(finalText, true);
+          if (!isProcessing && finalText.trim().length > 3) {
+            askAI(finalText.trim());
+          }
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error !== 'no-speech') {
+          console.error('Speech error:', event.error);
+          setStatus('Speech error: ' + event.error, 'error');
+        }
+      };
+
+      recognition.onend = () => {
+        if (isListening) {
+          try { recognition.start(); } catch (e) {}
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        setMicStatus('unavailable');
+        setStatus('Failed to start speech recognition', 'error');
+      }
+    }
+
+    function stopSpeechRecognition() {
+      isListening = false;
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      setMicStatus('ready');
+      setStatus('');
+    }
+
+    function toggleMic() {
+      if (isListening) {
+        stopSpeechRecognition();
+      } else {
+        startSpeechRecognition();
+      }
+    }
+
+    async function loadSettings() {
+      backendUrl = await window.electronAPI.getBackendUrl();
+      apiKey = localStorage.getItem('whis-api-key') || '';
+    }
+
+    async function init() {
+      await loadSettings();
+      await loadOrCreateSession();
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        setMicStatus('ready');
+        micBtn.onclick = toggleMic;
+        startSpeechRecognition();
+      } else {
+        setMicStatus('unavailable');
+        setStatus('Speech recognition not supported', 'error');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

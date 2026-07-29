@@ -54,6 +54,9 @@ infrastructure/cloudflare/node_modules/
 infrastructure/cloudflare/.wrangler/
 .wrangler/
 
+# ─── Whis Local Overlay ───────────────────────────────────────────────────────────
+infrastructure/cloudflare-whis-local/overlay/release/
+
 # ─── Testing ───────────────────────────────────────────────────────────────────
 .pytest_cache/
 .coverage

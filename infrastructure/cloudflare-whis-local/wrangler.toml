@@ -1,0 +1,11 @@
+name = "whis-local-ai"
+main = "src/index.ts"
+compatibility_date = "2024-01-15"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "*"
+
+[ai]
+binding = "AI"

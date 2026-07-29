@@ -1,0 +1,17 @@
+{
+  "name": "whis-local",
+  "version": "1.0.0",
+  "description": "Whis Local - Interview AI Assistant Backend + Electron Overlay",
+  "scripts": {
+    "dev:backend": "npx wrangler dev",
+    "deploy:backend": "npx wrangler deploy",
+    "dev:overlay": "cd overlay && npm run build && npm start",
+    "build:overlay": "cd overlay && npm run build",
+    "dist:overlay": "cd overlay && npm run dist:win",
+    "install:all": "cd overlay && npm install",
+    "start": "echo 'Use npm run dev:backend or npm run dev:overlay'"
+  },
+  "author": "Ashok Kunchla",
+  "license": "UNLICENSED",
+  "private": true
+}
