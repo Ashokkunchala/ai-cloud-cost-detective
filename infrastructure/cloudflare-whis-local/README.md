@@ -1,24 +1,23 @@
-# Wish-AI
+# WhisLocal AI
 
-AI-powered interview assistant for Windows with stealth mode.
+AI-powered interview assistant for Windows.
 
-## What is Wish-AI?
+## What is WhisLocal?
 
-Wish-AI is a Windows desktop application that provides real-time AI assistance during interviews. It captures your screen, transcribes speech, and provides instant answers via a floating overlay.
+WhisLocal is a Windows desktop application that provides real-time AI assistance during interviews. It transcribes speech and provides instant answers with auto-detection of question type (coding, system design, behavioral, or general).
 
 ## Features
 
-- **Screen Capture Analysis**: Analyzes interview questions from screenshots
 - **Live Speech Recognition**: Real-time transcription and AI answers
-- **Multiple Interview Modes**: Coding, System Design, Behavioral, General
-- **Stealth Design**: Protected from screen sharing during interviews
+- **Auto Question Detection**: Automatically detects question type (coding/design/behavioral/general)
 - **Streaming**: AI responses stream in real-time
+- **Standard Window**: Maximizable, resizable window
 
 ## Quick Start (Windows)
 
 ### Option 1: Download Pre-built
 
-1. Download `audio-service-1.0.0.exe` from [Releases](#)
+1. Download `audio-service-1.0.0.exe` from the [Releases](https://github.com/Ashokkunchala/projects/releases) page
 2. Run the installer
 3. Configure with your API key
 
@@ -27,18 +26,17 @@ Wish-AI is a Windows desktop application that provides real-time AI assistance d
 ```powershell
 # Clone this repo
 git clone <repo-url>
-cd cloudflare-whis-local
+cd cloudflare-whis-local/overlay
 
-# Install Node.js dependencies
+# Install dependencies
 npm install
 
-# Build the overlay
-cd overlay
-npm install
+# Build and package
 npm run build
+npm run dist:win
 ```
 
-The installer will be in `overlay/dist-build/`.
+The installer will be in `overlay/release/`.
 
 ## Setup
 
@@ -49,14 +47,14 @@ The installer will be in `overlay/dist-build/`.
 3. Click **+ Create API Key**
 4. Copy the key (shown only once)
 
-### 2. Install Wish-AI
+### 2. Install
 
-Run `audio-service-1.0.0.exe` and follow the wizard.
+Run the installer and follow the wizard.
 
 ### 3. Configure
 
 1. Launch the app
-2. Click the header to open Settings
+2. Click the gear icon to open Settings
 3. Enter:
    - **Backend URL**: `https://whis-local-ai.ashokkunchla.workers.dev`
    - **API Key**: Your key from step 1
@@ -66,17 +64,13 @@ Run `audio-service-1.0.0.exe` and follow the wizard.
 
 | Shortcut | Action |
 |----------|--------|
-| `Ctrl+Shift+C` | Capture + Coding answer |
-| `Ctrl+Shift+D` | Capture + System Design answer |
-| `Ctrl+Shift+B` | Capture + Behavioral answer |
-| `Ctrl+Shift+G` | Capture + General answer |
-| `Ctrl+Shift+S` | Toggle overlay visibility |
-| `Ctrl+Shift+H` | Panic hide (instant) |
+| `Esc` | Hide window |
+| `Ctrl+Shift+S` | Toggle visibility |
 
 ## Architecture
 
 ```
-Wish-AI (Windows)
+WhisLocal (Windows)
     |
     +--> whis-local-ai (Cloudflare Worker)
     |       |
@@ -95,11 +89,6 @@ Wish-AI (Windows)
 - `POST /api/ai` - Generate AI answer (streaming support)
 - `POST /api/interview` - Interview-specific answer (with mode selection)
 - `GET /api/health` - Health check
-
-### AI-Assistance
-- `POST /api/keys` - Create API key
-- `GET /api/keys` - List API keys
-- `DELETE /api/keys` - Revoke API key
 
 ## Project Structure
 
@@ -120,13 +109,6 @@ cloudflare-whis-local/
 └── README.md
 ```
 
-## Privacy
-
-- The overlay is protected from screen sharing using Windows content protection
-- Process appears as "Windows Audio Service" in Task Manager
-- No data is stored locally except settings
-- All AI processing happens on Cloudflare Workers
-
 ## License
 
-MIT
+UNLICENSED

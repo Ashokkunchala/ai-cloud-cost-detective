@@ -143,7 +143,7 @@ a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
           <button class="btn-send" id="btnSend" title="Send">&#10148;</button>
         </div>
         <div class="mic-status" id="micStatus"></div>
-        <div class="input-hint">Enter to send | Click mic for voice</div>
+        <div class="input-hint">Ctrl+Enter to send | Click mic for voice</div>
       </div>
     </div>
     <div class="hotkeys"><span><kbd>Ctrl+Enter</kbd> Send</span><span><kbd>Ctrl+M</kbd> Mic</span><span><kbd>Ctrl+,</kbd> Settings</span></div>
@@ -164,7 +164,7 @@ a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
 (function(){
 var D='https://whis-local-ai.ashokkunchla.workers.dev';
 var apiUrl=localStorage.getItem('whis-url')||D;
-var apiKey=localStorage.getItem('whis-key')||'';
+var apiKey=sessionStorage.getItem('whis-key')||localStorage.getItem('whis-key')||'';
 var speechLang=localStorage.getItem('whis-lang')||'en-US';
 var currentMode='coding';
 var isStreaming=false;
@@ -177,12 +177,53 @@ var userInput=$('#userInput'),btnSend=$('#btnSend'),btnMic=$('#btnMic'),micStatu
   answerContent=$('#answerContent'),answerEmpty=$('#answerEmpty'),transcriptBox=$('#transcriptBox'),
   statusDot=$('#statusDot'),liveDot=$('#liveDot'),lineCount=$('#lineCount'),modeTag=$('#modeTag');
 
-window.openSettings=function(){$('#settingUrl').value=apiUrl;$('#settingKey').value=apiKey;$('#settingLang').value=speechLang;$('#modalOverlay').style.display='flex'};
-window.closeSettings=function(){$('#modalOverlay').style.display='none'};
-window.saveSettings=function(){apiUrl=$('#settingUrl').value.trim()||D;apiKey=$('#settingKey').value.trim();speechLang=$('#settingLang').value;localStorage.setItem('whis-url',apiUrl);localStorage.setItem('whis-key',apiKey);localStorage.setItem('whis-lang',speechLang);closeSettings();checkHealth()};
-window.testConn=function(){var tr=$('#testResult');tr.textContent='Testing...';tr.style.color='var(--text2)';fetch(apiUrl+'/api/health').then(function(r){return r.json()}).then(function(d){tr.style.color=d.status==='ok'?'var(--green)':'var(--red)';tr.textContent=d.status==='ok'?'Connected! AI: '+(d.ai?'Active':'Missing'):'Error'}).catch(function(e){tr.style.color='var(--red)';tr.textContent='Failed: '+e.message})};
+function redactKey(k){return k ? k.slice(0,4)+'****'+k.slice(-4) : ''}
 
-function checkHealth(){fetch(apiUrl+'/api/health').then(function(r){return r.json()}).then(function(d){statusDot.className='status-dot '+(d.status==='ok'?'ok':'err');statusDot.title=d.status==='ok'?'Connected':'Error'}).catch(function(){statusDot.className='status-dot err';statusDot.title='Offline'})}
+window.openSettings=function(){
+  $('#settingUrl').value=apiUrl;
+  $('#settingKey').value=apiKey;
+  $('#settingLang').value=speechLang;
+  $('#modalOverlay').style.display='flex';
+};
+window.closeSettings=function(){$('#modalOverlay').style.display='none'};
+window.saveSettings=function(){
+  apiUrl=$('#settingUrl').value.trim()||D;
+  apiKey=$('#settingKey').value.trim();
+  speechLang=$('#settingLang').value;
+  localStorage.setItem('whis-url',apiUrl);
+  sessionStorage.setItem('whis-key',apiKey);
+  localStorage.setItem('whis-lang',speechLang);
+  closeSettings();
+  checkHealth();
+};
+window.testConn=function(){
+  var tr=$('#testResult');
+  tr.textContent='Testing...';
+  tr.style.color='';
+  fetch(apiUrl+'/api/health').then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(d){
+    tr.style.color=d.status==='ok'?'var(--green)':'var(--red)';
+    tr.textContent=d.status==='ok'?'Connected! AI: '+(d.ai?'Active':'Missing'):'Error';
+  }).catch(function(e){
+    tr.style.color='var(--red)';
+    tr.textContent='Failed: '+e.message;
+  });
+};
+
+function checkHealth(){
+  fetch(apiUrl+'/api/health').then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(d){
+    statusDot.className='status-dot '+(d.status==='ok'?'ok':'err');
+    statusDot.title=d.status==='ok'?'Connected':'Error';
+  }).catch(function(){
+    statusDot.className='status-dot err';
+    statusDot.title='Offline';
+  });
+}
 
 document.querySelectorAll('.mode-btn').forEach(function(btn){
   btn.addEventListener('click',function(){
@@ -256,6 +297,7 @@ function askAI(question){
     behavioral:'You are a behavioral interview coach. Use the STAR method. Be concise and impactful.',
     general:'You are a helpful interview assistant. Provide clear, concise answers.'
   };
+  if(abortCtrl)abortCtrl.abort();
   answerEmpty.style.display='none';
   answerContent.style.display='block';
   answerContent.innerHTML='<span class="cursor"></span>';
@@ -269,41 +311,64 @@ function askAI(question){
     body:JSON.stringify({messages:[{role:'user',content:question}],system:prompts[currentMode]||prompts.coding,max_tokens:2000,temperature:0.3,stream:true}),
     signal:abortCtrl.signal
   }).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
     var reader=r.body.getReader();
     var decoder=new TextDecoder();
     var buffer='',fullAnswer='';
-    function read(){return reader.read().then(function(result){
-      if(result.done){answerContent.textContent=fullAnswer;isStreaming=false;abortCtrl=null;btnSend.disabled=false;return}
-      buffer+=decoder.decode(result.value,{stream:true});
-      var blocks=buffer.split('\\n\\n');
-      buffer=blocks.pop();
-      blocks.forEach(function(block){
-        block.split('\\n').forEach(function(line){
-          if(line.indexOf('data: ')===0){
-            var data=line.slice(6);
-            if(data==='[DONE]')return;
-            try{var p=JSON.parse(data);if(p.token){
-              fullAnswer+=p.token;
-              var cur=answerContent.querySelector('.cursor');if(cur)cur.remove();
-              answerContent.appendChild(document.createTextNode(p.token));
-              var nc=document.createElement('span');nc.className='cursor';answerContent.appendChild(nc);
-              $('#answerArea').scrollTop=99999;
-            }}catch(e){}
+    function read(){
+      return reader.read().then(function(result){
+        if(result.done){
+          answerContent.textContent=fullAnswer;
+          isStreaming=false;
+          abortCtrl=null;
+          btnSend.disabled=false;
+          return;
+        }
+        buffer+=decoder.decode(result.value,{stream:true});
+        var blocks=buffer.split('\\n\\n');
+        buffer=blocks.pop();
+        for(var b=0;b<blocks.length;b++){
+          var lines=blocks[b].split('\\n');
+          for(var i=0;i<lines.length;i++){
+            if(lines[i].indexOf('data: ')===0){
+              var data=lines[i].slice(6);
+              if(data==='[DONE]')continue;
+              try{
+                var p=JSON.parse(data);
+                if(p.error)throw new Error(p.error);
+                if(p.token){
+                  fullAnswer+=p.token;
+                  var cur=answerContent.querySelector('.cursor');
+                  if(cur)cur.remove();
+                  answerContent.appendChild(document.createTextNode(p.token));
+                  var nc=document.createElement('span');
+                  nc.className='cursor';
+                  answerContent.appendChild(nc);
+                  $('#answerArea').scrollTop=99999;
+                }
+              }catch(e){}
+            }
           }
-        });
+        }
+        return read();
       });
-      return read();
-    })}
+    }
     return read();
   }).catch(function(e){
-    if(e.name!=='AbortError'){answerContent.textContent='[Error: '+e.message+']'}
-    isStreaming=false;abortCtrl=null;btnSend.disabled=false;
+    if(e.name!=='AbortError'){
+      answerContent.textContent='[Error: '+e.message+']';
+    }
+    isStreaming=false;
+    abortCtrl=null;
+    btnSend.disabled=false;
   });
 }
 
 userInput.addEventListener('keydown',function(e){
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();askAI(userInput.value)}
-  if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey){e.preventDefault();askAI(userInput.value)}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
+    e.preventDefault();
+    askAI(userInput.value);
+  }
 });
 userInput.addEventListener('input',function(){userInput.style.height='auto';userInput.style.height=Math.min(userInput.scrollHeight,120)+'px'});
 btnSend.addEventListener('click',function(){askAI(userInput.value)});
@@ -313,7 +378,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape')closeSettings();
 });
 $('#modalOverlay').addEventListener('click',function(e){if(e.target===$('#modalOverlay'))closeSettings()});
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 checkHealth();setInterval(checkHealth,30000);
 })();
 </script>

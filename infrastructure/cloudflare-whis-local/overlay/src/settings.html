@@ -217,24 +217,11 @@
       statusDiv.textContent = 'Testing...';
 
       try {
-        const resp = await fetch(`${url}/api/ai`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${key}`,
-          },
-          body: JSON.stringify({
-            messages: [{ role: 'user', content: 'Say hello' }],
-            system: 'You are a test assistant.',
-            max_tokens: 20,
-            stream: false,
-          }),
-        });
-
+        const resp = await fetch(`${url}/api/health`);
         if (resp.ok) {
           const data = await resp.json();
           statusDiv.className = 'status ok';
-          statusDiv.textContent = `Connected! Response: ${JSON.stringify(data).substring(0, 100)}...`;
+          statusDiv.textContent = `Connected! Service: ${data.service}, AI: ${data.ai ? 'Active' : 'Missing'}`;
         } else {
           statusDiv.className = 'status error';
           statusDiv.textContent = `Error: HTTP ${resp.status}`;
