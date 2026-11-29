@@ -1,6 +1,5 @@
 """Cost estimation engine — calculates projected costs, suggestions, and alternatives."""
 
-import json as _json
 import logging
 import uuid
 from typing import Optional
@@ -341,7 +340,7 @@ def _est_rds(res: dict) -> Optional[dict]:
                 "instance_type": inst_type, "storage_gb": storage, "multi_az": multi_az,
                 "monthly_cost": round(monthly, 2), "hourly_cost": monthly / 730,
                 "details": details, "breakdown": {f"RDS {inst_type}": p["m"] if not multi_az else p["m"] * 2,
-                                                   f"Storage": storage_cost}}
+                                                   "Storage": storage_cost}}
     monthly = 100.0
     return {"resource_name": name, "resource_type": "aws_db_instance",
             "monthly_cost": round(monthly, 2), "hourly_cost": monthly / 730,
@@ -446,7 +445,7 @@ def _est_elasticache(res: dict) -> Optional[dict]:
     monthly = num_nodes * 50.0
     return {"resource_name": name, "resource_type": "aws_elasticache_cluster",
             "monthly_cost": round(monthly, 2), "hourly_cost": monthly / 730,
-            "details": f"ElastiCache (est.)", "breakdown": {"ElastiCache (est.)": monthly}, "estimate_note": True}
+            "details": "ElastiCache (est.)", "breakdown": {"ElastiCache (est.)": monthly}, "estimate_note": True}
 
 
 def _est_eip(res: dict) -> Optional[dict]:
@@ -503,7 +502,7 @@ def _est_ecr(res: dict) -> Optional[dict]:
     monthly = storage * _ECR["storage_gb"]
     return {"resource_name": name, "resource_type": "aws_ecr_repository",
             "monthly_cost": round(monthly, 2), "hourly_cost": monthly / 730,
-            "details": f"~{storage}GB storage", "breakdown": {f"ECR storage": monthly}, "estimate_note": True}
+            "details": f"~{storage}GB storage", "breakdown": {"ECR storage": monthly}, "estimate_note": True}
 
 
 def _est_dynamodb(res: dict) -> Optional[dict]:
@@ -575,7 +574,7 @@ def _est_msk(res: dict) -> Optional[dict]:
     monthly = brokers * 100.0
     return {"resource_name": name, "resource_type": "aws_msk_cluster",
             "monthly_cost": round(monthly, 2), "hourly_cost": monthly / 730,
-            "details": f"MSK (est.)", "breakdown": {"MSK (est.)": monthly}, "estimate_note": True}
+            "details": "MSK (est.)", "breakdown": {"MSK (est.)": monthly}, "estimate_note": True}
 
 
 def _est_opensearch(res: dict) -> Optional[dict]:
@@ -613,7 +612,7 @@ def _est_sns(res: dict) -> Optional[dict]:
 def _est_route53(res: dict) -> Optional[dict]:
     config = res.get("config", {})
     name = res.get("name", "unknown")
-    n_records = _int_cfg(config.get("_estimated", {}), "records", 10)
+    _n_records = _int_cfg(config.get("_estimated", {}), "records", 10)
     monthly = 0.50  # first 25 hosted zones free, then $0.50/zone/mo
     return {"resource_name": name, "resource_type": "aws_route53_zone",
             "monthly_cost": round(monthly, 2), "hourly_cost": monthly / 730,
@@ -717,7 +716,7 @@ def _est_azure_vm(res: dict) -> Optional[dict]:
     monthly = count * 50.0
     return {"resource_name": name, "resource_type": res["type"],
             "monthly_cost": round(monthly, 2), "hourly_cost": monthly / 730,
-            "details": f"VM (estimated)", "breakdown": {"VM (est.)": monthly}, "estimate_note": True}
+            "details": "VM (estimated)", "breakdown": {"VM (est.)": monthly}, "estimate_note": True}
 
 
 def _est_azure_disk(res: dict) -> Optional[dict]:
@@ -808,7 +807,7 @@ def _est_gce_disk(res: dict) -> Optional[dict]:
 
 
 def _est_gke(res: dict) -> Optional[dict]:
-    config = res.get("config", {})
+    _config = res.get("config", {})
     name = res.get("name", "unknown")
     monthly = _GKE["cluster_m"]
     return {"resource_name": name, "resource_type": "google_container_cluster",
@@ -1130,7 +1129,7 @@ def _free_resource(name: str, rtype: str) -> dict:
 def _gen_suggestions(resource: dict, estimate: dict) -> list[dict]:
     suggestions = []
     rtype = resource.get("type", "")
-    config = resource.get("config", {})
+    _config = resource.get("config", {})
     mcost = estimate.get("monthly_cost", 0)
     if mcost <= 0:
         return []
@@ -1249,7 +1248,7 @@ def _gen_suggestions(resource: dict, estimate: dict) -> list[dict]:
             savings = size * (_EBS["gp2"]["gb"] - _EBS["gp3"]["gb"])
             suggestions.append({
                 "type": "ebs_gp3", "title": "Upgrade gp2 → gp3",
-                "description": f"gp3 is ~20% cheaper and offers baseline 3000 IOPS + 125 MB/s throughput free.",
+                "description": "gp3 is ~20% cheaper and offers baseline 3000 IOPS + 125 MB/s throughput free.",
                 "potential_savings": round(savings, 2), "impact": "low", "effort": "low",
                 "action": "Change `type` from \"gp2\" to \"gp3\" in the volume resource",
             })
