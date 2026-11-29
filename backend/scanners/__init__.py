@@ -2,7 +2,6 @@
 
 import datetime
 import logging
-from typing import Callable, Optional
 
 from cloud_organizations import AccountCredentials
 
@@ -46,4 +45,6 @@ def base(type_: str, id_: str, name: str, region: str, creds: AccountCredentials
     }
 
 
-from .kubernetes import scan_kubernetes
+from .kubernetes import scan_kubernetes as scan_kubernetes
+
+__all__ = ["scan_kubernetes"]
