@@ -6,7 +6,6 @@ and cost anomalies. Falls back gracefully if Cost Explorer is not enabled.
 
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 
 import boto3
 
