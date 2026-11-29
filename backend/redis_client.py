@@ -10,8 +10,7 @@ import logging
 import os
 import time
 from collections import defaultdict
-from datetime import timedelta
-from typing import Any, Optional
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +74,7 @@ async def rate_limit_check(key: str, max_attempts: int = 10, window_seconds: int
         try:
             pipe = _redis.pipeline()
             now = time.time()
-            window_ms = int(window_seconds * 1000)
+            _window_ms = int(window_seconds * 1000)
             pipe.zremrangebyscore(key, 0, now - window_seconds)
             pipe.zcard(key)
             pipe.zadd(key, {str(now): now})
