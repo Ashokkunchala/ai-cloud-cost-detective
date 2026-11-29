@@ -6,7 +6,7 @@ import ServiceSelector from '../components/ServiceSelector'
 import SSOAuth from '../components/SSOAuth'
 import SuggestionPanel from '../components/SuggestionPanel'
 import type { AWSAccount, CloudProvider } from '../types'
-import { useAIProvider, AI_PROVIDER_META, ALL_PROVIDERS } from '../AIProviderContext'
+import { useAIProvider, AI_PROVIDER_META, ALL_PROVIDERS, type AIProvider } from '../AIProviderContext'
 
 const PROVIDER_META: Record<CloudProvider, { label: string; color: string; bg: string; border: string }> = {
   aws:   { label: 'AWS',   color: '#FF9900', bg: 'rgba(255,153,0,0.18)',   border: 'rgba(255,153,0,0.75)' },
@@ -810,7 +810,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-2 mb-1">
             <label className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>Per-scan override</label>
             <span className="text-[10px] px-1.5 py-0.5 rounded font-medium" style={{ background: 'rgba(167,139,250,0.15)', color: '#a78bfa' }}>
-              Navbar: {AI_PROVIDER_META[aiProvider || globalProvider]?.label || 'Auto'}
+              Navbar: {AI_PROVIDER_META[(aiProvider || globalProvider) as AIProvider]?.label || 'Auto'}
             </span>
           </div>
           <div className="relative">
