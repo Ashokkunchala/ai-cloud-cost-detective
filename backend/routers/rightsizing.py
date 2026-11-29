@@ -2,16 +2,14 @@
 
 import asyncio
 import logging
-from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel
 
 from main import (
-    CostExplorerRequest,
     _DEBUG,
+    CostExplorerRequest,
     _verify_token,
-    _check_rate_limit,
 )
 
 logger = logging.getLogger(__name__)
