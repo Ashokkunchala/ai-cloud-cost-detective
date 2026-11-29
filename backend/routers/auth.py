@@ -5,14 +5,13 @@ from datetime import datetime, timezone
 
 import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from main import (
+    _COOKIE_SECURE,
+    JWT_EXPIRY_HOURS,
     AuthRequest,
     ChangePasswordRequest,
-    JWT_EXPIRY_HOURS,
     LoginRequest,
-    _COOKIE_SECURE,
     _check_rate_limit,
     _create_token,
     _verify_token,
