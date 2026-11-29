@@ -3,19 +3,19 @@
 import asyncio
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
-from main import (
-    CostExplorerRequest,
-    _DEBUG,
-    _verify_token,
-)
 from cloudflare_ai import (
     cost_spike_explanation,
     forecast_narrative,
-    rightsizing_explanation,
     personalized_awareness,
+    rightsizing_explanation,
+)
+from main import (
+    _DEBUG,
+    CostExplorerRequest,
+    _verify_token,
 )
 
 router = APIRouter(prefix="")
