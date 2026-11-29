@@ -1,0 +1,15 @@
+# Deliberate rule set for this codebase (CI runs `ruff check .` from ./backend).
+# E/F/W/I: pycodestyle errors, pyflakes, warnings, import sorting.
+# E501 (line length) is handled by the formatter's own judgement, not the linter.
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+# Deliberate late imports: optional-dependency probes, env loading before
+# imports, and router registration at the bottom of main.py.
+"main.py" = ["E402"]
+"cloud_scanner.py" = ["E402"]
+"scanners/__init__.py" = ["E402"]
