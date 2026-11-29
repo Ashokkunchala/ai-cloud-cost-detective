@@ -25,7 +25,7 @@
 
 ## Overview
 
-AI Cloud Cost Detective is a production-grade, open-source platform that helps organizations and individuals identify and eliminate cloud waste. Using advanced AI analysis and rule-based engines, it scans your cloud infrastructure to find:
+AI Cloud Cost Detective is an open-source platform that helps organizations and individuals identify and eliminate cloud waste. Using advanced AI analysis and rule-based engines, it scans your cloud infrastructure to find:
 
 - **Idle Resources**: Stopped instances, unused volumes, orphaned snapshots
 - **Over-provisioned Resources**: VMs with low CPU utilization, oversized databases
@@ -40,7 +40,6 @@ AI Cloud Cost Detective is a production-grade, open-source platform that helps o
 | Azure Services Scanned | 20+ |
 | GCP Services Scanned | 18+ |
 | AI Providers Supported | 14+ |
-| Average Savings Found | $500-2,000/month |
 | Scan Time | 2-5 minutes |
 
 ---
@@ -120,7 +119,7 @@ The platform uses Cloudflare Workers AI as its primary intelligence layer:
 | Docker | 24+ | Container runtime |
 | Docker Compose | 2.24+ | Multi-container orchestration |
 
-### 3-Step Setup
+### 4-Step Setup
 
 ```bash
 # 1. Clone the repository
@@ -130,7 +129,10 @@ cd projects
 # 2. Set up environment
 python3 -c "import secrets; print('POSTGRES_PASSWORD=' + secrets.token_hex(24))" > .env
 
-# 3. Start the application
+# 3. Create the (empty) cloud accounts config - required by docker-compose
+cp cloud_accounts.example.json cloud_accounts.json
+
+# 4. Start the application
 docker compose up --build -d
 ```
 
