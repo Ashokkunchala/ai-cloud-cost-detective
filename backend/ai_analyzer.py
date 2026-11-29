@@ -16,7 +16,6 @@ Entry point: analyze_resources(resources, cloud_provider, ai_provider, ai_api_ke
 import json
 import logging
 import os
-from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -360,7 +359,7 @@ def rule_based_analyze(resources: dict) -> dict:
                 "OpenSearch", r, "over-provisioned", "medium",
                 f"OpenSearch domain '{domain}' has {instance_count} x {instance_type} nodes. "
                 "Verify data node count matches actual ingestion and query load.",
-                f"# Resize via console or aws opensearch update-domain-config",
+                "# Resize via console or aws opensearch update-domain-config",
                 100.0,
             )
 
@@ -585,7 +584,7 @@ def rule_based_analyze(resources: dict) -> dict:
         issue(
             "EC2", {"name": "NAT Gateway Cost Notice", "id": "nat-cost-notice", "region": "global", "account_id": "", "account_name": ""},
             "non-optimized", "low",
-            f"NAT Gateways are NOT free tier eligible and cost ~$32/month each plus data processing charges. "
+            "NAT Gateways are NOT free tier eligible and cost ~$32/month each plus data processing charges. "
             "For dev/test environments, consider removing NAT gateways and using private subnets with VPC endpoints, "
             "or use a cheaper NAT instance (t4g.nano ~$5/month).",
             "# Consider: aws ec2 delete-nat-gateway --nat-gateway-id <id> --region <region>",
@@ -1340,8 +1339,9 @@ def _ollama_analyze(resources: dict, _api_key: str | None = None) -> dict:
 
 def _bedrock_analyze(resources: dict, _api_key: str | None = None) -> dict:
     try:
-        import boto3 as _boto3
         import json as _json
+
+        import boto3 as _boto3
     except ImportError:
         return _fallback(resources, "boto3 not installed — run: pip install boto3")
 
