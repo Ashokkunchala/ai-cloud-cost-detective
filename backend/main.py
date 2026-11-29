@@ -1,42 +1,36 @@
 """AI Cloud Cost Detective — FastAPI backend (production-grade, Redis-backed)."""
 
 import asyncio
-import csv
-import io
 import json as _json
 import logging
 import os
 import re
-import secrets
-import ssl
 import tempfile
 import uuid
-from collections import defaultdict
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
-from time import time
 from typing import Optional
 
 import bcrypt
 import jwt
 from dotenv import load_dotenv
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
 
 load_dotenv()
 
 from log_config import configure_logging
+
 configure_logging()
 logger = logging.getLogger(__name__)
 
 import ai_analyzer
 import cloud_scanner
 import db
+import export_utils as _export_utils  # noqa: F401 - re-exported: routers/export.py does `from main import _export_utils`
 import redis_client as _redis_client
-import export_utils as _export_utils
 from cloud_organizations import resolve_scan_credentials
 
 try:
@@ -52,14 +46,14 @@ except ImportError:
     _GCP_AVAILABLE = False
 
 try:
-    import free_tier as _free_tier
+    import free_tier as _free_tier  # noqa: F401 - the import itself is the availability probe
     _FREE_TIER_AVAILABLE = True
 except ImportError:
     _FREE_TIER_AVAILABLE = False
 
 try:
-    import free_tier_usage as _free_tier_usage
-    import infra_visualizer as _infra_visualizer
+    import free_tier_usage as _free_tier_usage  # noqa: F401 - the import itself is the availability probe
+    import infra_visualizer as _infra_visualizer  # noqa: F401 - the import itself is the availability probe
     _FEATURES_AVAILABLE = True
 except ImportError:
     _FEATURES_AVAILABLE = False
@@ -182,6 +176,7 @@ app = FastAPI(
 # Trust X-Real-IP only from the Docker internal network (172.18.x.x),
 # not from arbitrary sources — prevents IP spoofing via X-Forwarded-For.
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="172.18.0.0/16")
 
 
@@ -857,7 +852,7 @@ async def _run_analysis(analysis_id: str, user_id: int, req: AnalyzeRequest):
             ai_summary = None
             try:
                 from cloudflare_ai import chat_completion
-                issues_preview = json.dumps(result.get("issues", [])[:15])
+                issues_preview = _json.dumps(result.get("issues", [])[:15])
                 summary_prompt = (
                     f"Summarize this cloud cost analysis in 2-3 sentences. "
                     f"Provider: {provider}. "
@@ -1197,9 +1192,8 @@ async def sso_get_credentials(req: SSOCredentialsRequest, user_info: dict = Depe
 
 # ─── Cost estimation endpoints ─────────────────────────────────────────────────
 
-import iac_parser as _iac_parser
 import cost_estimator as _cost_estimator
-
+import iac_parser as _iac_parser
 from cloudflare_ai import estimate_insights
 
 
@@ -1258,7 +1252,7 @@ async def estimate_upload_file(
       - Single ZIP file containing IaC templates (.tf, .json, .yaml, .yml, .template)
       - Multiple individual template files
     """
-    from fastapi import UploadFile, File as _File
+    from fastapi import UploadFile
 
     await _check_rate_limit(f"estimate:upload:{user_info['user_id']}", max_attempts=10, window_seconds=300)
 
@@ -1289,7 +1283,7 @@ async def estimate_upload_file(
                 resources = _iac_parser.parse_zip(content)
                 all_resources.extend(resources)
             else:
-                ext = os.path.splitext(filename_lower)[1]
+                _ext = os.path.splitext(filename_lower)[1]
                 file_path = os.path.join(upload_dir, upload_file.filename)
                 os.makedirs(os.path.dirname(file_path), exist_ok=True)
                 with open(file_path, "wb") as f:
@@ -1442,7 +1436,7 @@ async def google_callback(code: str, request: Request):
         user_data = user_resp.json()
 
     email = user_data.get("email", "")
-    name = user_data.get("name", email.split("@")[0])
+    _name = user_data.get("name", email.split("@")[0])
 
     if not email:
         raise HTTPException(status_code=400, detail="Could not get email from Google")
@@ -1493,7 +1487,7 @@ async def linkedin_callback(code: str, request: Request):
         user_data = user_resp.json()
 
     email = user_data.get("email", "")
-    name = user_data.get("name", email.split("@")[0] if email else "user")
+    _name = user_data.get("name", email.split("@")[0] if email else "user")
 
     if not email:
         raise HTTPException(status_code=400, detail="Could not get email from LinkedIn")
@@ -1573,17 +1567,17 @@ async def github_callback(code: str, request: Request):
 
 # ─── router includes ─────────────────────────────────────────────────────────
 
+from routers.agent import router as _agent_router
+from routers.alerts import router as _alerts_router
 from routers.auth import router as _auth_router
-from routers.scan import router as _scan_router
-from routers.cost import router as _cost_router
-from routers.infra import router as _infra_router
 from routers.config import router as _config_router
+from routers.cost import router as _cost_router
 from routers.export import router as _export_router
 from routers.free_tier import router as _free_tier_router
-from routers.agent import router as _agent_router
-from routers.teams import router as _teams_router
-from routers.alerts import router as _alerts_router
+from routers.infra import router as _infra_router
 from routers.rightsizing import router as _rightsizing_router
+from routers.scan import router as _scan_router
+from routers.teams import router as _teams_router
 
 app.include_router(_auth_router, prefix="")
 app.include_router(_scan_router, prefix="")
