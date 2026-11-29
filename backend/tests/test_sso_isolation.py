@@ -1,6 +1,8 @@
 """SSO session isolation — user A must not be able to access user B's session."""
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
+
 import sso_manager
 
 
