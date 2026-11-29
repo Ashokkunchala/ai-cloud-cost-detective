@@ -1,10 +1,11 @@
 import asyncio
-import asyncpg
 import json
 import logging
 import os
 from datetime import datetime, timezone
 from typing import Optional
+
+import asyncpg
 
 logger = logging.getLogger(__name__)
 
@@ -476,7 +477,7 @@ async def purge_old_analyses(days: int = 2) -> int:
             except Exception:
                 return 0
     async with _mem_lock:
-        from datetime import datetime, timezone, timedelta
+        from datetime import datetime, timedelta, timezone
         cutoff = datetime.now(timezone.utc) - timedelta(days=days)
         old_ids = [
             aid for aid, a in _analyses_store.items()
@@ -508,8 +509,9 @@ async def create_scheduled_scan(user_id: int, name: str, cloud_provider: str, re
         async with pool.acquire() as conn:
             # Calculate next run time based on cron expression
             try:
-                from croniter import croniter
                 from datetime import datetime, timezone
+
+                from croniter import croniter
                 base_time = datetime.now(timezone.utc)
                 cron_iter = croniter(cron_expression, base_time)
                 next_run = cron_iter.get_next(datetime)
@@ -627,7 +629,6 @@ async def update_scheduled_scan(scan_id: int, user_id: int, **kwargs) -> Optiona
             if 'cron_expression' in kwargs:
                 try:
                     from croniter import croniter
-                    from datetime import datetime, timezone
                     base_time = datetime.now(timezone.utc)
                     cron_iter = croniter(kwargs['cron_expression'], base_time)
                     next_run = cron_iter.get_next(datetime)
@@ -764,7 +765,7 @@ async def get_valid_reset_token(token: str):
 # ── Organizations CRUD ──────────────────────────────────────────────────────────
 
 async def create_organization(name: str, owner_id: int) -> Optional[dict]:
-    global _org_counter
+    global _org_counter, _member_counter
     if pool:
         async with pool.acquire() as conn:
             row = await conn.fetchrow(
