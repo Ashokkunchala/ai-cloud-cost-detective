@@ -9,7 +9,6 @@ Includes:
 - Eligibility type (12-month, always-free, trials)
 """
 
-from typing import Optional
 
 
 # ════════════════════════════════════════════════════════════════════════════════
@@ -818,7 +817,7 @@ def get_free_tier_summary(provider: str = "all") -> list:
     """Get a flat list of all free tier services with summary info."""
     providers = get_free_tier(provider)
     summary = []
-    
+
     for prov, categories in providers.items():
         for category, services in categories.items():
             for svc in services:
@@ -831,7 +830,7 @@ def get_free_tier_summary(provider: str = "all") -> list:
                     "monthly_limit": svc.get("monthly_limit", "N/A"),
                     "description": svc.get("description", ""),
                 })
-    
+
     return summary
 
 
@@ -842,7 +841,7 @@ def check_free_tier_eligibility(provider: str, resources: list) -> dict:
     """
     if provider != "aws":
         return {"eligible": False, "message": "Free tier check only available for AWS"}
-    
+
     # This would integrate with the existing _check_free_tier_eligibility
     # For now, return basic info
     return {
