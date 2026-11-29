@@ -1,10 +1,11 @@
-import boto3
 import configparser
 import json
 import logging
 import os
 from dataclasses import dataclass
 from typing import Optional
+
+import boto3
 
 logger = logging.getLogger(__name__)
 
