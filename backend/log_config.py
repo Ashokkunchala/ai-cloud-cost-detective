@@ -59,7 +59,7 @@ def _text_handler() -> logging.StreamHandler:
             color = self.COLORS.get(record.levelno, RESET)
             name = f"{GREY}{record.name}{RESET}"
             lvl  = f"{color}{record.levelname:<8}{RESET}"
-            msg  = super().format(record)
+            _msg  = super().format(record)
             # Strip the default prefix so we can rebuild it
             bare = record.getMessage()
             if record.exc_info:
