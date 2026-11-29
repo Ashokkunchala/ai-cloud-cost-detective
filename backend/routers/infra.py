@@ -1,23 +1,22 @@
 """Infrastructure routes — IaC parse, validate, scan-project, scan-git, AI insights."""
 
-import asyncio
 import os
 import tempfile
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
-from main import (
-    IaCParseRequest,
-    ScanProjectRequest,
-    _DEBUG,
-    _sanitize_git_url,
-    _verify_token,
-    db,
-)
 from cloudflare_ai import (
     infra_diagram_summary,
     infra_validation_analysis,
+)
+from main import (
+    _DEBUG,
+    IaCParseRequest,
+    ScanProjectRequest,
+    _sanitize_git_url,
+    _verify_token,
+    db,
 )
 
 router = APIRouter(prefix="")
@@ -67,8 +66,9 @@ async def scan_git_repo(
     user_info: dict = Depends(_verify_token),
 ):
     try:
-        import infra_visualizer as _infra_viz
         import git
+
+        import infra_visualizer as _infra_viz
     except ImportError:
         return {"error": "Infrastructure visualizer module not available"}
 
@@ -126,7 +126,7 @@ async def validate_infrastructure(req: IaCParseRequest, user_info: dict = Depend
                 "type": "free_tier",
                 "severity": "info",
                 "resource": resource.get("name", ""),
-                "message": f"Resource is free tier eligible.",
+                "message": "Resource is free tier eligible.",
             })
 
     result["recommendations"] = recommendations
@@ -268,12 +268,12 @@ def _service_to_color(service: str) -> str:
 def _generate_aws_edges(nodes: list) -> list:
     """Generate edges between AWS resources based on common relationships."""
     edges = []
-    node_ids = {n["id"] for n in nodes}
+    _node_ids = {n["id"] for n in nodes}
     node_types = {n["id"]: n.get("type", "").lower() for n in nodes}
 
     # Group by type for relationship mapping
     vpcs = [n for n in nodes if "vpc" in node_types.get(n["id"], "")]
-    subnets = [n for n in nodes if "subnet" in node_types.get(n["id"], "")]
+    _subnets = [n for n in nodes if "subnet" in node_types.get(n["id"], "")]
     security_groups = [n for n in nodes if "security" in node_types.get(n["id"], "")]
     instances = [n for n in nodes if any(x in node_types.get(n["id"], "") for x in ["ec2", "instance", "rds"])]
     load_balancers = [n for n in nodes if any(x in node_types.get(n["id"], "") for x in ["elb", "alb", "load"])]
@@ -566,13 +566,20 @@ def _generate_architecture_summary(nodes: list, edges: list, categories: dict, f
         parts.append("This CloudFormation template defines")
 
     resource_parts = []
-    if compute: resource_parts.append(f"{compute} compute resource{'s' if compute > 1 else ''}")
-    if storage: resource_parts.append(f"{storage} storage resource{'s' if storage > 1 else ''}")
-    if database: resource_parts.append(f"{database} database{'s' if database > 1 else ''}")
-    if networking: resource_parts.append(f"{networking} networking component{'s' if networking > 1 else ''}")
-    if security: resource_parts.append(f"{security} security group{'s' if security > 1 else ''}")
-    if container: resource_parts.append(f"{container} container resource{'s' if container > 1 else ''}")
-    if serverless: resource_parts.append(f"{serverless} serverless function{'s' if serverless > 1 else ''}")
+    if compute:
+        resource_parts.append(f"{compute} compute resource{'s' if compute > 1 else ''}")
+    if storage:
+        resource_parts.append(f"{storage} storage resource{'s' if storage > 1 else ''}")
+    if database:
+        resource_parts.append(f"{database} database{'s' if database > 1 else ''}")
+    if networking:
+        resource_parts.append(f"{networking} networking component{'s' if networking > 1 else ''}")
+    if security:
+        resource_parts.append(f"{security} security group{'s' if security > 1 else ''}")
+    if container:
+        resource_parts.append(f"{container} container resource{'s' if container > 1 else ''}")
+    if serverless:
+        resource_parts.append(f"{serverless} serverless function{'s' if serverless > 1 else ''}")
 
     if resource_parts:
         parts.append(" and ".join(resource_parts) + ".")
