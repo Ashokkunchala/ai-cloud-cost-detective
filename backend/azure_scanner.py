@@ -1,11 +1,11 @@
 """Azure resource scanner — scans a subscription for cost optimization opportunities."""
 
-import concurrent.futures
 import datetime
 import logging
 import os
 import threading
-from concurrent.futures import ThreadPoolExecutor, wait as _futures_wait
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import wait as _futures_wait
 from dataclasses import dataclass
 from typing import Callable, Optional
 

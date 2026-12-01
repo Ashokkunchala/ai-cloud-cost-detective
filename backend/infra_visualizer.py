@@ -3,12 +3,12 @@ Infrastructure Visualizer - Parses Terraform/IaC files and generates live diagra
 Provides resource relationships, flow charts, and configuration details.
 """
 
-import re
 import json
 import logging
-from typing import Optional, Dict, List, Any
-from dataclasses import dataclass, field, asdict
+import re
+from dataclasses import asdict, dataclass, field
 from enum import Enum
+from typing import Any, Dict, List
 
 logger = logging.getLogger(__name__)
 
@@ -469,7 +469,7 @@ def generate_infra_diagram(resources: Dict[str, InfraResource]) -> dict:
                 })
 
     # ─── Connection validation rules ──────────────────────────────────────
-    node_ids = {n["id"] for n in nodes}
+    _node_ids = {n["id"] for n in nodes}
 
     # Check: security groups with 0.0.0.0/0 ingress
     for resource in resources.values():

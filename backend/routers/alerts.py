@@ -3,10 +3,10 @@
 import logging
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
-from main import _verify_token, _check_rate_limit, db
+from main import _check_rate_limit, _verify_token, db
 
 logger = logging.getLogger(__name__)
 

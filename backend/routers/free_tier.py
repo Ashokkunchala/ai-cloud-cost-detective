@@ -5,18 +5,17 @@ import json as _json
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from cloudflare_ai import (
+    free_tier_eligibility_check,
+    free_tier_recommendations,
+)
 from main import (
+    _DEBUG,
     _FREE_TIER_AVAILABLE,
     _free_tier,
-    _free_tier_usage,
-    _DEBUG,
     _reconstruct_resources_from_analysis,
     _verify_token,
     db,
-)
-from cloudflare_ai import (
-    free_tier_recommendations,
-    free_tier_eligibility_check,
 )
 
 router = APIRouter(prefix="")

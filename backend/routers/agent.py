@@ -3,17 +3,17 @@
 Includes chat, conversation management, and streaming support.
 """
 
-import asyncio
 import json as _json
 import logging
 import os
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from main import _verify_token
+import db
 from cloudflare_ai import routed_chat
+from main import _verify_token
 
 logger = logging.getLogger(__name__)
 
@@ -410,7 +410,7 @@ async def resource_lookup(req: ResourceLookupRequest, user_info: dict = Depends(
 
     # Use the Agent to interpret the query against the scan data
     issues = result.get("issues", [])
-    resources_summary = json.dumps({
+    resources_summary = _json.dumps({
         "total_resources": result.get("total_resources", 0),
         "issues": [{"service": i.get("service"), "resource": i.get("resource_name"),
                     "severity": i.get("severity"), "type": i.get("issue_type"),

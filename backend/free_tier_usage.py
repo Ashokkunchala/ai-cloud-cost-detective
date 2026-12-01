@@ -4,7 +4,6 @@ Calculates actual resource usage against free tier limits during cloud scans.
 """
 
 import logging
-from typing import Optional
 from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)

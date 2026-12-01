@@ -9,7 +9,6 @@ import json
 import logging
 import os
 import re
-from typing import Any
 
 import httpx
 
@@ -224,7 +223,7 @@ async def _call_google(messages: list[dict], api_key: str, system: str = "", con
         response = model.generate_content(prompt)
         return response.text
     except Exception as e:
-        logger.warning(f"google.call_failed", extra={"error": str(e)})
+        logger.warning("google.call_failed", extra={"error": str(e)})
         return None
 
 
@@ -251,8 +250,9 @@ async def _call_openai_compat(messages: list[dict], api_key: str, base_url: str,
 async def _call_bedrock(messages: list[dict], system: str = "") -> str | None:
     """Call AWS Bedrock."""
     try:
-        import boto3 as _boto3
         import json as _json
+
+        import boto3 as _boto3
         region = os.getenv("BEDROCK_REGION", "us-east-1")
         model_id = os.getenv("AI_MODEL", "anthropic.claude-3-sonnet-20240229-v1:0")
         client = _boto3.client("bedrock-runtime", region_name=region)

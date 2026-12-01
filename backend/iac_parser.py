@@ -82,8 +82,6 @@ _AWS_RESOURCE_MAP = {
     "aws_security_group_rule": ("aws", "free"),
     "aws_network_interface": ("aws", "free"),
     "aws_internet_gateway": ("aws", "free"),
-    "aws_nat_gateway": ("aws", "ec2"),
-    "aws_eip": ("aws", "ec2"),
     "aws_route_table": ("aws", "free"),
     "aws_route": ("aws", "free"),
     "aws_route53_zone": ("aws", "route53"),
@@ -206,11 +204,7 @@ _AWS_RESOURCE_MAP = {
     "aws_transfer_server": ("aws", "transfer_family"),
     "aws_transfer_user": ("aws", "free"),
     # ECS
-    "aws_ecs_task_definition": ("aws", "free"),
-    "aws_ecs_cluster": ("aws", "ecs"),
-    "aws_ecs_service": ("aws", "ecs"),
     # Lambda
-    "aws_lambda_function": ("aws", "lambda"),
     "aws_lambda_event_source_mapping": ("aws", "free"),
     "aws_lambda_function_event_invoke_config": ("aws", "free"),
     # Time/null providers
@@ -590,12 +584,6 @@ def parse_terraform_hcl_improved(content: str) -> list[dict]:
     """
     resources = []
 
-    provider_hint = "aws"
-    if 'azurerm_' in content:
-        provider_hint = "azure"
-    elif 'google_' in content:
-        provider_hint = "gcp"
-
     for match in _TF_RESOURCE_BLOCK_RE.finditer(content):
         resource_type = match.group(1)
         resource_name = match.group(2)
@@ -680,7 +668,6 @@ _CFN_RESOURCE_MAP = {
     "AWS::SNS::Topic": ("sns", "aws"),
     "AWS::Kinesis::Stream": ("kinesis", "aws"),
     "AWS::MSK::Cluster": ("msk", "aws"),
-    "AWS::ECS::Service": ("ecs", "aws"),
     "AWS::Elasticsearch::Domain": ("opensearch", "aws"),
     "AWS::OpenSearchService::Domain": ("opensearch", "aws"),
 }

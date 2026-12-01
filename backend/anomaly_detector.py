@@ -5,11 +5,8 @@ and provides statistical baselines as fallback.
 """
 
 import asyncio
-import json
 import logging
 import os
-from datetime import datetime, timedelta, timezone
-from typing import Optional
 
 import db
 from cloudflare_ai import detect_anomalies

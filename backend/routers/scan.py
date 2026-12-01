@@ -1,36 +1,31 @@
 """Scan routes — validate, analyze, progress WebSocket, history."""
 
 import asyncio
-import json as _json
 import logging
-import re
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import Response
+from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
 
 from main import (
-    AnalyzeRequest,
+    _AZURE_AVAILABLE,
+    _GCP_AVAILABLE,
+    _MAX_ANALYSES_PER_USER,
     AWS_REGIONS,
     AZURE_REGIONS,
     GCP_REGIONS,
-    SSOCredentialItem,
     VALID_AZURE_SERVICE_IDS,
     VALID_GCP_SERVICE_IDS,
     VALID_SERVICE_IDS,
+    AnalyzeRequest,
     ValidateRequest,
-    _AZURE_AVAILABLE,
     _check_rate_limit,
-    _GCP_AVAILABLE,
     _is_sso_expiry_error,
-    _MAX_ANALYSES_PER_USER,
-    _push,
+    _redis_client,
     _run_analysis,
     _validate_project_id,
     _validate_subscription_id,
     _verify_token,
     _verify_token_str,
-    _redis_client,
     db,
 )
 
@@ -133,6 +128,7 @@ async def validate_credentials(req: ValidateRequest, user_info: dict = Depends(_
         _az_secret = (req.azure_client_secret or "").strip()
         try:
             from azure.mgmt.resource import SubscriptionClient as _SubClient
+
             import azure_scanner as _az
             cred = _az._get_credential(_az_tenant, _az_client, _az_secret)
             sub_client = _SubClient(cred)
@@ -168,8 +164,9 @@ async def validate_credentials(req: ValidateRequest, user_info: dict = Depends(_
             )
         proj_id = _validate_project_id(req.project_id or "")
         try:
-            import gcp_scanner as _gcp
             from googleapiclient.discovery import build as _gcp_build
+
+            import gcp_scanner as _gcp
             api_key = (req.gcp_api_key or "").strip()
             creds = _gcp._get_credentials_from_key(api_key) if api_key else _gcp._get_credentials()
             if creds is None:

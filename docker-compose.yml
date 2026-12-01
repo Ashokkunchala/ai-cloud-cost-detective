@@ -11,6 +11,8 @@ services:
         required: false       # file is gitignored; app works without it (AI keys are optional)
     environment:
       HOME: /home/appuser
+      # Local Compose development default; set DEBUG=false for production.
+      DEBUG: "${DEBUG:-true}"
       # Build DATABASE_URL from individual secrets — never hard-code passwords here
       DATABASE_URL: postgresql://${POSTGRES_USER:-costdetective}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-costdetective}
       AWS_ORGANIZATIONS_ENABLED: "false"
@@ -55,7 +57,7 @@ services:
       dockerfile: Dockerfile
     container_name: cost-detective-frontend
     ports:
-      - "0.0.0.0:3000:80"
+      - "127.0.0.1:3000:80"
     depends_on:
       backend:
         condition: service_healthy
@@ -66,9 +68,13 @@ services:
         max-size: "5m"
         max-file: "3"
 
+  # Optional: public quick tunnel. Not started by default; enable with
+  #   docker compose --profile tunnel up -d
+  # A quick tunnel exposes the UI on a public trycloudflare.com URL - share carefully.
   cloudflared:
     image: cloudflare/cloudflared:2024.11.0
     container_name: cost-detective-tunnel
+    profiles: ["tunnel"]
     command: tunnel --url http://frontend:80
     depends_on:
       - frontend

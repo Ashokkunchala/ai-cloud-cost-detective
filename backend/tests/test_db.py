@@ -1,5 +1,6 @@
 """In-memory DB layer unit tests (no real Postgres required)."""
 import pytest
+
 import db as _db
 
 
@@ -22,7 +23,7 @@ async def test_get_user_missing():
 
 @pytest.mark.asyncio
 async def test_token_revocation():
-    from datetime import datetime, timezone, timedelta
+    from datetime import datetime, timedelta, timezone
     jti = "test-jti-123"
     expires = datetime.now(timezone.utc) + timedelta(hours=1)
     await _db.revoke_token(jti, expires)
@@ -32,7 +33,7 @@ async def test_token_revocation():
 
 @pytest.mark.asyncio
 async def test_purge_old_analyses_in_memory():
-    from datetime import datetime, timezone, timedelta
+    from datetime import datetime, timedelta, timezone
     # Inject a stale record directly into the in-memory store
     old_time = (datetime.now(timezone.utc) - timedelta(days=5)).isoformat()
     _db._analyses_store["old-id"] = {"user_id": 1, "created_at": old_time}
