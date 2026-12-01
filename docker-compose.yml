@@ -11,6 +11,8 @@ services:
         required: false       # file is gitignored; app works without it (AI keys are optional)
     environment:
       HOME: /home/appuser
+      # Local Compose development default; set DEBUG=false for production.
+      DEBUG: "${DEBUG:-true}"
       # Build DATABASE_URL from individual secrets — never hard-code passwords here
       DATABASE_URL: postgresql://${POSTGRES_USER:-costdetective}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-costdetective}
       AWS_ORGANIZATIONS_ENABLED: "false"

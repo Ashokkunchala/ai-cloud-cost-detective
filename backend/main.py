@@ -920,6 +920,16 @@ class CostExplorerRequest(BaseModel):
 
 # ─── health check ────────────────────────────────────────────────────────────
 
+@app.get("/")
+async def api_root():
+    """API landing response with links to health and interactive documentation."""
+    return {
+        "name": "AI Cloud Cost Detective API",
+        "health": "/health",
+        "docs": "/docs" if _DEBUG else None,
+    }
+
+
 @app.get("/health")
 async def health():
     pool = db.pool
